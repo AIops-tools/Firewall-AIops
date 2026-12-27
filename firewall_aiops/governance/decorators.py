@@ -38,6 +38,7 @@ from firewall_aiops.governance.audit import detect_agent, get_engine
 from firewall_aiops.governance.budget import BudgetExceeded, get_budget
 from firewall_aiops.governance.outcome import (
     clear_prior_state,
+    has_error,
     is_unknown,
     take_prior_state,
 )
@@ -358,7 +359,7 @@ def _record_undo(state: _CallState, result: Any) -> None:
             return
         verified = False
         undo_input = {"priorState": prior, "outcomeUnknown": True}
-    elif isinstance(result, dict) and result.get("error"):
+    elif has_error(result):
         return  # definite failure — no change happened, so no inverse to record
 
     try:
@@ -406,7 +407,7 @@ def _finalize(state: _CallState) -> None:
     # compliance exception reports are built from this status. 'unknown' is a
     # distinct verdict, not a softer 'error': the request may have taken effect,
     # so the row must not assert a failure the tool cannot actually vouch for.
-    if state.status == "ok" and isinstance(state.result, dict):
+    if state.status == "ok":
         # is_unknown is checked FIRST and independently of ``error``. A write
         # can be undetermined while looking perfectly successful — an upstream
         # async task that has not finished yet returns a normal payload — and
@@ -414,7 +415,7 @@ def _finalize(state: _CallState) -> None:
         # lie the unknown verdict exists to prevent.
         if is_unknown(state.result):
             state.status = "unknown"
-        elif state.result.get("error"):
+        elif has_error(state.result):
             state.status = "error"
 
     duration = int((time.time() - state.start) * 1000)

@@ -74,8 +74,32 @@ def mark_unknown(payload: dict[str, Any]) -> dict[str, Any]:
     return marked
 
 
+class ExecutionErrorList(list):
+    """Legacy list-shaped failure, explicitly marked without guessing business rows."""
+
+
+class ExecutionErrorText(str):
+    """Legacy text failure with an internal outcome marker; string value is unchanged."""
+
+    def __new__(cls, value: str, *, unknown: bool = False):
+        instance = super().__new__(cls, value)
+        instance.outcome_unknown = unknown
+        return instance
+
+
+def has_error(result: Any) -> bool:
+    """Recognize canonical failures; ordinary list/text business values stay successful."""
+    return (isinstance(result, dict) and bool(result.get("error"))) or isinstance(
+        result, (ExecutionErrorList, ExecutionErrorText)
+    )
+
+
 def is_unknown(result: Any) -> bool:
     """True when ``result`` is an error payload whose effect is undetermined."""
+    if isinstance(result, ExecutionErrorList):
+        return len(result) == 1 and is_unknown(result[0])
+    if isinstance(result, ExecutionErrorText):
+        return result.outcome_unknown
     return isinstance(result, dict) and result.get(UNKNOWN_FIELD) is True
 
 

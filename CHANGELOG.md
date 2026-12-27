@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.16.2 — 2026-12-27
+
+- Fixed execution failures and unknown outcomes being returned with a successful MCP envelope. Governance completes on the original result before one SDK conversion; the operation executes once.
+- Explicit legacy list/text failure carriers preserve JSON shapes while recording truthful error/unknown audit summaries and avoiding false undo records. Ordinary business lists, nested item errors and literal text remain successful.
+- Added direct and actual stdio regressions for outcome flags, audit results, a single durable intent, one execution, success boundaries and raw value compatibility. Authorization, durable-intent enforcement, budgets and undo policy are unchanged.
+
 ## v0.16.1 — 2026-11-14
 
 - Clarified the searchable display name to identify the supported products. Install IDs and API behavior are unchanged.

@@ -24,6 +24,8 @@ try:
 except ImportError:  # Windows has no fcntl; the in-process lock still applies.
     fcntl = None
 
+from firewall_aiops.governance.outcome import ExecutionErrorList, ExecutionErrorText, is_unknown
+
 _log = logging.getLogger("firewall-aiops.audit")
 
 # Back-compat override hook. When None (default) the path resolves via
@@ -465,6 +467,13 @@ def _summarize_result(result: Any) -> dict[str, Any]:
             value = result.get(key)
             if type(value) in (bool, int):
                 summary[key] = value
+        return summary
+    if isinstance(result, (ExecutionErrorList, ExecutionErrorText)):
+        summary = {"kind": "list" if isinstance(result, list) else "str", "error": True}
+        if isinstance(result, list):
+            summary["count"] = len(result)
+        if is_unknown(result):
+            summary["outcomeUnknown"] = True
         return summary
     if isinstance(result, (list, tuple)):
         return {"kind": "list", "count": len(result)}
