@@ -14,8 +14,14 @@ jobs:
     with:
       suite: full
       fresh-wheel: true
+  compatibility:
+    uses: ./.github/workflows/quality.yml
+    with:
+      suite: full
+      python-version: '3.13'
+      dependencies: latest
   publish:
-    needs: checks
+    needs: [checks, compatibility]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

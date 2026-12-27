@@ -26,7 +26,8 @@ commit. A scheduled result never substitutes for release checks. No issue or
 external message is automatically posted by these workflows. CI status checks
 are provided; repository branch-protection settings are not changed here.
 
-PyPI publication depends on full checks and fresh-dependency wheel validation,
+PyPI publication depends on full locked and latest-allowed-dependency suites
+and fresh-dependency wheel validation,
 and uploads the same distributions produced by the checked job. MCP Registry
 publication waits for successful PyPI publication from the exact checked-out
 commit, then confirms the version has a wheel. A failed or cancelled latest
