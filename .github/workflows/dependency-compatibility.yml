@@ -1,0 +1,21 @@
+name: Dependency compatibility
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '34 3 * * 4'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dependency-compatibility-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  compatibility:
+    uses: ./.github/workflows/quality.yml
+    with:
+      suite: full
+      python-version: '3.13'
+      dependencies: latest

@@ -1,0 +1,69 @@
+name: Reusable quality checks
+
+on:
+  workflow_call:
+    inputs:
+      suite:
+        type: string
+        default: full
+      python-version:
+        type: string
+        default: '3.11'
+      dependencies:
+        type: string
+        default: locked
+      fresh-wheel:
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: '0.10.0'
+          python-version: ${{ inputs.python-version }}
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+          cache-suffix: ${{ runner.os }}-py${{ inputs.python-version }}-${{ inputs.dependencies }}
+      - name: Validate dependency lane
+        env:
+          DEPENDENCIES: ${{ inputs.dependencies }}
+        run: |
+          case "$DEPENDENCIES" in
+            locked) ;;
+            latest) uv lock --upgrade ;;
+            *) echo 'Unknown dependency lane' >&2; exit 1 ;;
+          esac
+      - name: Restore the selected lock
+        run: uv sync --locked --dev
+      - name: Tests, Ruff, Bandit, build and outside-checkout wheel
+        env:
+          SUITE: ${{ inputs.suite }}
+          FRESH_WHEEL: ${{ inputs.fresh-wheel }}
+        run: |
+          args=()
+          if [ "$FRESH_WHEEL" = true ]; then args+=(--fresh-wheel); fi
+          uv run --frozen --no-sync python scripts/ci.py run --suite "$SUITE" "${args[@]}"
+      - name: Record the resolved compatibility lock
+        if: always() && inputs.dependencies == 'latest'
+        run: |
+          mkdir -p ci-results
+          cp uv.lock ci-results/compatibility.lock
+      - name: Retain test, environment and wheel evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ci-${{ inputs.dependencies }}-py${{ inputs.python-version }}
+          path: ci-results/
+          retention-days: 14
+          if-no-files-found: warn
+          overwrite: true

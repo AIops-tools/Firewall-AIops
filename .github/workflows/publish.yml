@@ -1,8 +1,5 @@
 name: Publish to PyPI
 
-# Trusted Publishing (OIDC) — publishes from GitHub's runners with no API token,
-# sidestepping the local-IP / account new-project rate limit. Configure a matching
-# "trusted publisher" for this package on PyPI (see the repo release notes).
 on:
   release:
     types: [published]
@@ -12,15 +9,24 @@ permissions:
   contents: read
 
 jobs:
+  checks:
+    uses: ./.github/workflows/quality.yml
+    with:
+      suite: full
+      fresh-wheel: true
   publish:
+    needs: checks
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
-      id-token: write   # required for PyPI Trusted Publishing (OIDC)
+      id-token: write
+      contents: read
     steps:
-      - uses: actions/checkout@v4
-      - name: Set up uv
-        uses: astral-sh/setup-uv@v5
-      - name: Build sdist + wheel
-        run: uv build
-      - name: Publish to PyPI (Trusted Publishing)
-        uses: pypa/gh-action-pypi-publish@release/v1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ci-locked-py3.11
+          path: ci-results
+      - name: Publish the checked distributions using Trusted Publishing
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+        with:
+          packages-dir: ci-results/dist/

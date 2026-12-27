@@ -1,0 +1,37 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main, bootstrap]
+  merge_group:
+  workflow_dispatch:
+  schedule:
+    - cron: '34 3 * * 1'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  scope:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      suite: ${{ steps.plan.outputs.suite }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Select tests from the complete Git diff
+        id: plan
+        run: python3 scripts/ci.py plan
+  quality:
+    needs: scope
+    uses: ./.github/workflows/quality.yml
+    with:
+      suite: ${{ needs.scope.outputs.suite }}

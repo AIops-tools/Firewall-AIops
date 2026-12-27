@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Add layered PR/push CI, weekly full/compatibility runs, and full release checks with verified wheel artifacts.
+
 ## v0.16.2 — 2026-12-27
 
 - Fixed execution failures and unknown outcomes being returned with a successful MCP envelope. Governance completes on the original result before one SDK conversion; the operation executes once.
