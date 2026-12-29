@@ -92,15 +92,17 @@ def test_transport_error_becomes_teaching_apierror():
 
 
 @pytest.mark.unit
-def test_empty_body_returns_empty_dict():
+def test_empty_body_raises():
     conn = _conn(_Client(_Resp(204, content=b"")))
-    assert conn.get("/api/x") == {}
+    with pytest.raises(FirewallApiError):
+        conn.get("/api/x")
 
 
 @pytest.mark.unit
-def test_invalid_json_body_returns_empty_dict():
+def test_invalid_json_body_raises():
     conn = _conn(_Client(_Resp(200, payload="__invalid__", content=b"notjson")))
-    assert conn.get("/api/x") == {}
+    with pytest.raises(FirewallApiError):
+        conn.get("/api/x")
 
 
 @pytest.mark.unit
