@@ -13,6 +13,7 @@ from typing import Annotated
 import typer
 
 from firewall_aiops.cli._common import cli_errors, console
+from firewall_aiops.cli._input import secret_input
 from firewall_aiops.config import SECRET_ENV_PREFIX, SECRET_ENV_SUFFIX
 from firewall_aiops.secretstore import (
     SECRETS_FILE,
@@ -39,8 +40,12 @@ def secret_set(
         str | None,
         typer.Option("--value", help="API key value (omit to be prompted, hidden)"),
     ] = None,
+    stdin: Annotated[
+        bool, typer.Option("--stdin", help="Read secret from redirected stdin")
+    ] = False,
 ) -> None:
     """Store (or replace) the API key for a target — value is read hidden."""
+    value = secret_input(value, from_stdin=stdin)
     password = resolve_master_password(confirm_if_new=True)
     if value is None:
         value = getpass.getpass(f"API key for '{name}' (hidden): ")

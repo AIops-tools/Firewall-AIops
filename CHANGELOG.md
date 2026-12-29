@@ -1,6 +1,10 @@
 # Changelog
 
-## Unreleased
+## v0.16.3 — 2026-12-29
+
+- Add bounded `secret set --stdin` input, retain hidden prompts and legacy `--value` compatibility, and warn about command-line exposure on stderr. Reject invalid or conflicting stdin before unlocking the credential store.
+- Default current setup examples to TLS certificate verification and clarify encrypted-store scope and legacy plaintext cleanup.
+- Clarify current audit persistence boundaries and retain historical verification evidence.
 
 - Add layered PR/push CI, weekly full/compatibility runs, and full release checks with verified wheel artifacts.
 
