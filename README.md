@@ -144,12 +144,22 @@ firewall-aiops mcp                      # or: firewall-aiops-mcp
   "mcpServers": {
     "firewall-aiops": {
       "command": "uvx",
-      "args": ["--from", "firewall-aiops", "firewall-aiops-mcp"],
-      "env": { "FIREWALL_AIOPS_MASTER_PASSWORD": "your-master-password" }
+      "args": [
+        "--from",
+        "firewall-aiops==0.16.5",
+        "firewall-aiops-mcp"
+      ]
     }
   }
 }
 ```
+
+If the server needs to unlock `secrets.enc`, inject `FIREWALL_AIOPS_MASTER_PASSWORD`
+at launch from a secret manager or a protected launcher. Check that the MCP
+client passes it to the server. Keep the value out of client JSON, shell
+history and logs. Restrict access to the process environment and its children.
+Client settings, legacy files and backups can contain plaintext even when
+the store is encrypted. Rotate exposed credentials and secure or remove old copies.
 
 ## Configuration
 
@@ -162,13 +172,12 @@ targets:
     host: 192.0.2.1
     port: 443
     username: <opnsense-api-key>   # OPNsense API key (unused for pfSense)
-    verify_ssl: true         # the default; false ONLY for self-signed lab certs
+    verify_ssl: true
   - name: edge
     platform: pfsense
     host: 192.0.2.2
     verify_ssl: true
-    # scheme: http           # https is the default; http ONLY for a GUI behind a
-    #                        # proxy that terminates TLS for it
+    scheme: https
 ```
 
 The **secret** — the OPNsense API *secret* (paired with the key for HTTP Basic auth)

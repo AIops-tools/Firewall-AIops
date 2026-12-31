@@ -57,9 +57,8 @@ and record an undo token. `FIREWALL_AUDIT_APPROVED_BY` and
 row when set but never required.
 
 ### SSL/TLS Verification
-`verify_ssl` defaults to true; disable only for self-signed lab certificates.
-`scheme` defaults to `https`; set it to `http` only when the firewall GUI is
-published over plain HTTP behind a proxy that terminates TLS for it.
+`verify_ssl` defaults to true; trust the issuing CA and keep verification enabled.
+`scheme` defaults to `https`; use the verified HTTPS endpoint of the appliance or TLS proxy.
 
 ### Prompt-Injection Protection
 All firewall-returned text (rule descriptions, alias entries, log lines, VPN peer
